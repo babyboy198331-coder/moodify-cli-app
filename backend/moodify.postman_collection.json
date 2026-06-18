@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "Moodify API",
+    "_postman_id": "moodify-api-v2",
+    "description": "Vanilla Node http server for Moodify (no Express). Log a mood and get a Last.fm track recommendation in one call.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Mood form (HTML)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Serves the HTML mood-logging form. Mainly for browser use; included here for completeness."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "text/html; charset=utf-8" }],
+          "body": "<!DOCTYPE html>...<form id=\"mood-form\">...</form>..."
+        }
+      ]
+    },
+    {
+      "name": "Log mood + get recommendation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mood_tag\": \"happy\",\n  \"score\": 8,\n  \"note\": \"Had a great morning!\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/recommend",
+          "host": ["{{baseUrl}}"],
+          "path": ["recommend"]
+        },
+        "description": "Logs a mood entry and returns Last.fm track recommendations for that mood.\n\n**mood_tag** — one of: happy, sad, energetic, calm, anxious, angry, focused, melancholic\n**score** — integer 1–10\n**note** — optional free-text string"
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"entry\": {\n    \"id\": 1,\n    \"mood_tag\": \"happy\",\n    \"score\": 8,\n    \"note\": \"Had a great morning!\",\n    \"created_at\": \"2026-06-18T11:00:00Z\"\n  },\n  \"mood\": \"happy\",\n  \"tracks\": [\n    {\n      \"name\": \"Example Track\",\n      \"artists\": \"Example Artist\",\n      \"url\": \"https://www.last.fm/music/Example+Artist/_/Example+Track\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "400 Bad Request — invalid mood_tag",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"error\": \"Invalid mood_tag. Must be one of: happy, sad, energetic, calm, anxious, angry, focused, melancholic\"\n}"
+        },
+        {
+          "name": "502 Bad Gateway — Last.fm lookup failed",
+          "status": "Bad Gateway",
+          "code": 502,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"error\": \"Missing LASTFM_API_KEY in .env.local. Get a free key at https://www.last.fm/api/account/create\",\n  \"entry\": {\n    \"id\": 1,\n    \"mood_tag\": \"happy\",\n    \"score\": 8,\n    \"note\": \"\",\n    \"created_at\": \"2026-06-18T11:00:00Z\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Log mood — sad",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mood_tag\": \"sad\",\n  \"score\": 3,\n  \"note\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/recommend",
+          "host": ["{{baseUrl}}"],
+          "path": ["recommend"]
+        }
+      }
+    },
+    {
+      "name": "Log mood — energetic",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mood_tag\": \"energetic\",\n  \"score\": 9,\n  \"note\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/recommend",
+          "host": ["{{baseUrl}}"],
+          "path": ["recommend"]
+        }
+      }
+    },
+    {
+      "name": "404 — unknown route",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/does-not-exist",
+          "host": ["{{baseUrl}}"],
+          "path": ["does-not-exist"]
+        },
+        "description": "Confirms the manual 404 handler fires for unmatched routes."
+      },
+      "response": [
+        {
+          "name": "404 Not Found",
+          "status": "Not Found",
+          "code": 404,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"error\": \"Not found\"\n}"
+        }
+      ]
+    }
+  ]
+}
